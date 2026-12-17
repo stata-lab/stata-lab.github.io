@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>16 断点回归（RDD）</title>
+<link rel="stylesheet" href="../../assets/style.css?v=ed523076">
+</head>
+<body>
+<header class="topbar"><div class="in">
+  <span class="brand">公司金融实证研究方法</span>
+  <a class="home on" href="../../index.html">目录</a>
+</div></header>
+<div class="wrap">
+
+<h1 class="doc"><span class="num-badge">16</span>断点回归（RDD）</h1>
+
+<div class="card">
+<p style="font-size:.92rem">当样本是否接受处理完全由某个连续变量是否越过断点决定时（得票率过线即执政），断点附近的个体如同被随机分组，比较两侧的结局即可识别局部因果效应。本节数据为美国参议院选举数据（rdrobust 示例数据），方法沿袭 Lee（2008）对美国众议院选举的精确断点研究：margin 为民主党上一期得票领先幅度（断点为 0），vote 为下一期得票率；rdplot 先绘图观察断点，rdrobust 在给定带宽下估计效应，rdbwselect 汇报最优带宽。</p>
+</div>
+
+<h2 class="sec">数据</h2>
+<div class="data-card"><div class="fn">rdrobust_rdsenate.dta</div><div class="fd">美国参议院选举数据（1390 个观测，margin 取值 -100 至 100）</div><table class="vars"><tr><td>margin</td><td>民主党上一期得票超过共和党的幅度（驱动变量，断点 0）</td><tr><td>vote</td><td>民主党下一期得票率（结果变量）</td></table><a class="dl-btn" href="../../assets/data/rdrobust_rdsenate.dta" download>⬇ rdrobust_rdsenate.dta</a></div>
+
+<h2 class="sec">代码</h2>
+<div class="block"><div class="block-h"><span class="bno">1</span>导入数据与断点绘图</div><div class="code"><div class="ln"><span class="no">1</span><code><span class="k">use</span> <span class="s">&quot;https://gitee.com/arlionn/data/raw/master/data01/rdrobust_rdsenate.dta&quot;</span>, <span class="k">clear</span></code></div><div class="ln"><span class="no">2</span><code><span class="k">sum</span></code></div><div class="ln has-note" data-b="b1" data-i="2" data-raw="ssc install rdrobust"><span class="no">3</span><code><span class="k">ssc</span> <span class="k">install</span> <span class="k">rdrobust</span></code></div><div class="ln has-note" data-b="b1" data-i="3" data-raw="rdplot vote margin if margin&gt;-100 &amp; margin&lt;100, c(0) p(3) binselect(es) ci(95)"><span class="no">4</span><code><span class="k">rdplot</span> vote margin <span class="k">if</span> margin&gt;<span class="x">-</span>100 &amp; margin&lt;100, <span class="o">c</span>(0) <span class="o">p</span>(3) <span class="o">binselect</span>(es) <span class="o">ci</span>(95)</code></div></div><details class="deep"><summary>深度解读</summary><div class="body">断点回归的有效性依赖两点：一是个体不能精确操纵断点，用 McCrary 密度检验判断，原假设为驱动变量在断点处的密度连续（检验统计量的绝对值为 0.84，本节数据为 -0.10、标准误 0.12，均不能拒绝连续性）；二是断点两侧个体在协变量上平衡。精确断点回归中越过断点即接受处理，可直接比较两侧；模糊断点回归中越过断点只提高接受处理的概率，需要把越过断点作为工具变量进行两阶段估计（Malenko 和 Shen 2016 的董事选举投票即为模糊断点）。</div></details></div><div class="block"><div class="block-h"><span class="bno">2</span>断点回归估计</div><div class="code"><div class="ln has-note" data-b="b2" data-i="0" data-raw="rdrobust vote margin, h(15)"><span class="no">1</span><code><span class="k">rdrobust</span> vote margin, <span class="o">h</span>(15)</code></div></div><details class="deep"><summary>深度解读</summary><div class="body">rdrobust 的估计包含三个部分：断点两侧各自的局部多项式拟合、对局部线性估计偏差的非参数校正、以及基于有效样本量的推断。报告中一般采用 Robust 行。</div></details></div><div class="block"><div class="block-h"><span class="bno">3</span>最优带宽选择</div><div class="code"><div class="ln has-note" data-b="b3" data-i="0" data-raw="rdbwselect vote margin,all"><span class="no">1</span><code><span class="k">rdbwselect</span> vote margin,<span class="o">all</span></code></div></div><details class="deep"><summary>深度解读</summary><div class="body">带宽敏感性是断点回归的常规稳健性检验：不同带宽下的系数保持显著，本节下方的滑块演示同一件事的手动版本；此外还可以加入协变量（covs()）与更换核函数（kernel()）做进一步检验。</div></details></div>
+
+<h2 class="sec">常见问题</h2><details class="qa"><summary>为什么断点两侧可以近似看作随机分组？</summary><div class="a">断点附近的个体（险胜与惜败的政党）在能力、资源、选区特征等方面几乎没有差别，胜负只差极少的选票、带有偶然性，是否越过断点近似随机分配。越靠近断点，两组的差异越小，因此这一比较的可信度也依赖样本是否足够接近断点。</div></details><details class="qa"><summary>带宽如何选择？直接使用默认值可以吗？</summary><div class="a">默认的 MSE 最优带宽通常是合理起点，但文献要求报告带宽敏感性分析：用 rdbwselect, all 汇报各种准则下的带宽，再在几档带宽下重新估计（本节下方的滑块即手动演示）。结论应在一个较宽的带宽范围内保持稳定。</div></details><details class="qa"><summary>精确断点回归与模糊断点回归的区别是什么？</summary><div class="a">精确断点回归中，越过断点即接受处理（本节得票过线即执政）；模糊断点回归中，越过断点只提高接受处理的概率（Malenko 和 Shen 2016 的董事选举投票率），此时把越过断点作为工具变量进行两阶段估计，断点回归与工具变量法在此结合。</div></details><details class="qa"><summary>如何排除个体刻意操纵断点的可能？</summary><div class="a">使用 McCrary 检验估计驱动变量密度函数在断点处的跳跃，不能拒绝连续（本节数据检验值为 -0.10、标准误 0.12）即支持不存在操纵；再配合断点两侧的协变量平衡检验。若密度存在明显跳跃，识别假设不成立。</div></details>
+<h2 class='sec'>延伸阅读</h2><ul class='refs'><li><span class="rw">Lee, D. S.（2008）：</span><a class="rt" href="https://doi.org/10.1016/j.jeconom.2007.05.004" target="_blank" rel="noopener">Randomized Experiments from Non-random Selection in the U.S. House</a>，<span class="rv">Journal of Econometrics</span></li><li><span class="rw">Malenko, N. &amp; Shen, Y.（2016）：</span><a class="rt" href="https://doi.org/10.1093/rfs/hhw070" target="_blank" rel="noopener">The Role of Proxy Advisory Firms: Evidence from a Regression Discontinuity Design</a>，<span class="rv">The Review of Financial Studies</span></li><li><span class="rw">Calonico, S., Cattaneo, M. D. &amp; Titiunik, R.（2014）：</span><a class="rt" href="https://doi.org/10.3982/ecta11757" target="_blank" rel="noopener">Robust Nonparametric Confidence Intervals for Regression-Discontinuity Designs</a>，<span class="rv">Econometrica</span></li><li><span class="rw">McCrary, J.（2008）：</span><a class="rt" href="https://doi.org/10.1016/j.jeconom.2007.05.005" target="_blank" rel="noopener">Manipulation of the Running Variable in the Regression Discontinuity Design: A Density Test</a>，<span class="rv">Journal of Econometrics</span></li></ul>
+<div class="pn"><a href="../15/index.html"><div class="dir">← 上一节</div><div class="t">15 似不相关回归（SUR）</div></a><a class="next" href="../../data-page/index.html"><div class="dir">下一节 →</div><div class="t">17 数据与代码汇总</div></a></div>
+
+<div class="sheet-mask" id="sheet-mask"></div>
+<div class="sheet" id="sheet">
+  <button class="close" id="sheet-close" aria-label="关闭">✕</button>
+  <h4>逐行讲解</h4>
+  <div class="code-ref" id="sheet-code"></div>
+  <div class="note-body" id="sheet-note"></div>
+</div>
+<div class="lb" id="lightbox"></div>
+<script type="application/json" id="notes-data">{"b1":["","","安装rdrobust包，用于断点回归，并需使用其中的rdplot绘图功能","以vote为纵轴，margin为横轴，选择margin在-100到100之间的数据点，设置断点为0，设置拟合方程的阶数为3阶，箱子数量由程序自动选择最优的展示数量，并绘制95%置信区间"],"b2":["以vote为因变量，margin为自变量，设置带宽为15%"],"b3":["以vote为因变量，margin为自变量，汇报所有最优带宽选择"]}</script>
+<script src="../../assets/app.js?v=aae941c3"></script>
+</body>
+</html>

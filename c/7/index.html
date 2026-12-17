@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>7 标准误聚类调整</title>
+<link rel="stylesheet" href="../../assets/style.css?v=ed523076">
+</head>
+<body>
+<header class="topbar"><div class="in">
+  <span class="brand">公司金融实证研究方法</span>
+  <a class="home on" href="../../index.html">目录</a>
+</div></header>
+<div class="wrap">
+
+<h1 class="doc"><span class="num-badge">7</span>标准误聚类调整</h1>
+
+<div class="card">
+<p style="font-size:.92rem">面板数据中，同一家公司不同年份的误差项往往序列相关，且存在异方差；直接使用普通标准误会低估估计量的不确定性。处理办法是聚类稳健标准误：允许同一聚类内部误差项任意相关、不同聚类之间相互独立。本节演示公司层面聚类（两种命令写法）与行业、城市双向聚类。</p>
+</div>
+
+<h2 class="sec">数据</h2>
+<div class="data-card"><div class="fn">公司金融数据例5.dta</div><div class="fd">公司金融数据例5，50053 条公司-年度观测（2000-2022）</div><table class="vars"><tr><td>公司变量</td><td>一维聚类：公司内年份间相关</td><tr><td>所属城市 / 行业变量</td><td>双向聚类：行业与城市两个维度</td></table><a class="dl-btn" href="../../assets/data/公司金融数据例5.dta" download>⬇ 公司金融数据例5.dta</a></div>
+
+<h2 class="sec">代码</h2>
+<div class="block"><div class="block-h"><span class="bno">1</span>标准误聚类调整</div><div class="code"><div class="ln"><span class="no">1</span><code><span class="k">clear</span></code></div><div class="ln"><span class="no">2</span><code><span class="k">cd</span> 公司金融数据例5.dta的路径位置</code></div><div class="ln"><span class="no">3</span><code><span class="k">use</span> 公司金融数据例5.dta</code></div><div class="ln"><span class="no">4</span><code><span class="k">xtset</span> 公司变量 时间变量</code></div><div class="ln has-note" data-b="b1" data-i="4" data-raw="xtreg 公司投资 现金流 TobinQ 企业性质 公司规模 资产负债率 i.时间变量, fe cluster(公司变量)"><span class="no">5</span><code><span class="k">xtreg</span> 公司投资 现金流 TobinQ 企业性质 公司规模 资产负债率 i.时间变量, <span class="o">fe</span> <span class="o">cluster</span>(公司变量)</code></div><div class="ln has-note" data-b="b1" data-i="5" data-raw="reghdfe 公司投资 现金流 TobinQ 企业性质 公司规模 资产负债率, absorb(时间变量 公司变量) cluster(公司变量)"><span class="no">6</span><code><span class="k">reghdfe</span> 公司投资 现金流 TobinQ 企业性质 公司规模 资产负债率, <span class="o">absorb</span>(时间变量 公司变量) <span class="o">cluster</span>(公司变量)</code></div><div class="ln has-note" data-b="b1" data-i="6" data-raw="reghdfe 公司投资 现金流 TobinQ 企业性质 公司规模 资产负债率, absorb(时间变量 公司变量) cluster(所属城市 行业变量)"><span class="no">7</span><code><span class="k">reghdfe</span> 公司投资 现金流 TobinQ 企业性质 公司规模 资产负债率, <span class="o">absorb</span>(时间变量 公司变量) <span class="o">cluster</span>(所属城市 行业变量)</code></div></div><details class="deep"><summary>深度解读</summary><div class="body">聚类层级的选择原则：核心解释变量的变异发生在哪一层，就在哪一层聚类。政策在州层面变化就聚类到州，冲击在行业层面变化就聚类到行业；把握不准时可以同时报告多种聚类的结果，或采用更高层级（更保守）。聚类数量较少时，聚类标准误本身的估计不准确，可采用 wild cluster bootstrap 等方法；Abadie 等（2023）提出的 CCV 与 TSCB 则在大样本下有更好表现。Bertrand 等（2004）证明，忽略序列相关会明显夸大双重差分估计的显著性。</div></details></div>
+
+
+
+<h2 class="sec">常见问题</h2><details class="qa"><summary>为什么必须聚类？不聚类会有什么后果？</summary><div class="a">同一家公司的误差项在不同年份相关（共同的管理层、行业环境），普通标准误假设观测之间相互独立，会低估方差，使 t 值虚高、过度拒绝原假设。聚类标准误允许组内误差任意相关。</div></details><details class="qa"><summary>应该聚类到公司还是行业？</summary><div class="a">跟随核心解释变量的变异层级：解释变量在行业层面变动（如行业竞争度）时聚类到行业，在公司层面变动（如现金流）时聚类到公司。不确定时聚类到更高层级，或做双向聚类作为稳健性检验。</div></details><details class="qa"><summary>双向聚类的原理是什么？</summary><div class="a">按照 Cameron、Gelbach 和 Miller（2011）的方法，方差估计量取两个维度聚类方差之和，再减去交集部分的方差，从而同时允许行业内部与城市内部的误差相关。Stata 中写 cluster(a b) 即可。</div></details><details class="qa"><summary>聚类和 robust 有什么区别？</summary><div class="a">robust（异方差稳健）只处理异方差，仍假设观测相互独立；cluster 同时处理异方差与组内自相关，是 robust 的推广。面板数据中仅使用 robust 不够。</div></details>
+<h2 class='sec'>延伸阅读</h2><ul class='refs'><li><span class="rw">Bertrand, M., Duflo, E. &amp; Mullainathan, S.（2004）：</span><a class="rt" href="https://doi.org/10.1162/003355304772839588" target="_blank" rel="noopener">How Much Should We Trust Differences-In-Differences Estimates?</a>，<span class="rv">The Quarterly Journal of Economics</span></li><li><span class="rw">Cameron, A. C., Gelbach, J. B. &amp; Miller, D. L.（2011）：</span><a class="rt" href="https://doi.org/10.1198/jbes.2010.07136" target="_blank" rel="noopener">Robust Inference With Multiway Clustering</a>，<span class="rv">Journal of Business &amp; Economic Statistics</span></li></ul>
+<div class="pn"><a href="../6/index.html"><div class="dir">← 上一节</div><div class="t">6 固定效应的四种实现</div></a><a class="next" href="../8/index.html"><div class="dir">下一节 →</div><div class="t">8 交互项的三种写法</div></a></div>
+
+<div class="sheet-mask" id="sheet-mask"></div>
+<div class="sheet" id="sheet">
+  <button class="close" id="sheet-close" aria-label="关闭">✕</button>
+  <h4>逐行讲解</h4>
+  <div class="code-ref" id="sheet-code"></div>
+  <div class="note-body" id="sheet-note"></div>
+</div>
+<div class="lb" id="lightbox"></div>
+<script type="application/json" id="notes-data">{"b1":["","","","","控制了公司固定效应、时间固定效应，并把标准误在公司维度上聚类调整","控制了公司固定效应、时间固定效应，并把标准误在公司维度上聚类调整","控制了公司固定效应、时间固定效应，把标准误在行业维度和城市维度上双向聚类调整"]}</script>
+<script src="../../assets/app.js?v=aae941c3"></script>
+</body>
+</html>
