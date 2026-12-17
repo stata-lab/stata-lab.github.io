@@ -27,7 +27,7 @@
 
 
 
-<h2 class="sec">常见问题</h2><details class="qa"><summary>控制变量应该怎么选取？</summary><div class="a">先根据经济理论列出同时影响被解释变量与核心解释变量的因素，再参考同主题已发表论文的基准回归确定。不应通过反复增删变量寻找显著结果；把不同控制变量组合的结果放入附表是常见的稳健性做法。</div></details><details class="qa"><summary>哪些变量不应作为控制变量？</summary><div class="a">在核心解释变量之后才被决定的变量，例如因果链条上的中间变量，或与被解释变量共同决定的变量。控制这类变量会吸收真实效应或引入新的偏误。</div></details><details class="qa"><summary>noabsorb 有什么作用？既然不吸收固定效应，为什么不直接用 reg？</summary><div class="a">noabsorb 使 reghdfe 估计不含固定效应的普通 OLS，结果与 reg 相同。统一命令形式是为了便于在同一个脚本中切换不同的固定效应设定，只需修改 absorb 选项。</div></details><details class="qa"><summary>控制了很多变量之后结果显著，能否说明是因果关系？</summary><div class="a">只能说明结论对可观测的混淆因素稳健。不可观测的混淆因素（如企业能力、管理层预期）仍可能同时影响解释变量与被解释变量；因果关系的识别需要 2.6 节介绍的方法。</div></details>
+<h2 class="sec">常见问题</h2><details class="qa"><summary>控制变量应该怎么选取？</summary><div class="a">先根据经济理论列出同时影响被解释变量与核心解释变量的因素，再参考同主题已发表论文的基准回归确定。不应通过反复增删变量寻找显著结果；把不同控制变量组合的结果放入附表是常见的稳健性做法。</div></details><details class="qa"><summary>哪些变量不应作为控制变量？</summary><div class="a">在核心解释变量之后才被决定的变量，例如因果链条上的中间变量，或与被解释变量共同决定的变量。控制这类变量会吸收真实效应或引入新的偏误。</div></details><details class="qa"><summary>noabsorb 有什么作用？既然不吸收固定效应，为什么不直接用 reg？</summary><div class="a">noabsorb 使 reghdfe 估计不含固定效应的普通 OLS，结果与 reg 相同。统一命令形式是为了便于在同一个脚本中切换不同的固定效应设定，只需修改 absorb 选项。</div></details><details class="qa"><summary>控制了很多变量之后结果显著，能否说明是因果关系？</summary><div class="a">只能说明结论对可观测的混淆因素稳健。不可观测的混淆因素（如企业能力、管理层预期）仍可能同时影响解释变量与被解释变量；因果关系的识别需要 9–12 节介绍的方法。</div></details>
 
 <div class="pn"><a href="../4/index.html"><div class="dir">← 上一节</div><div class="t">4 静态面板回归：基准回归与结果导出</div></a><a class="next" href="../6/index.html"><div class="dir">下一节 →</div><div class="t">6 固定效应的四种实现</div></a></div>
 
